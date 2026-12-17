@@ -98,7 +98,8 @@ function handler (req, res) {
 // the signal)
 // This function returns true when we are in a limit.
 function get_limit () {
-	if ( b.digitalRead ( limit_bit ) == 0 )
+	// if ( b.digitalRead ( limit_bit ) == 0 )
+	if ( true )
 		return 'false'
 	else
 		return 'true'
