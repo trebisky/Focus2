@@ -17,7 +17,7 @@ var limit = 3000;
 // -------------------
 
 var app = require('http').createServer(handler);
-//----var io = require('socket.io').listen(app);
+var io = require('socket.io').listen(app);
 var fs = require('fs');
 //== var b = require('bonescript');
 //== var pru = require("pru");
