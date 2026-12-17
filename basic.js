@@ -17,13 +17,16 @@ var limit = 3000;
 // -------------------
 
 var app = require('http').createServer(handler);
-var io = require('socket.io').listen(app);
+// OLD var io = require('socket.io').listen(app);
+const { Server } = require("socket.io");
 var fs = require('fs');
 //== var b = require('bonescript');
 //== var pru = require("pru");
 
 var html_file = 'gui.html';
 var my_port = 1776;
+
+const io = new Server(my_port);
 
 /*
 var motor_bit = "P8_11";
