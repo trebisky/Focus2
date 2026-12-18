@@ -26,7 +26,10 @@ var limit = 3000;
 import { createServer } from 'node:http';
 import { Server } from 'socket.io';
 
-var fs = require('fs');
+// OLD var fs = require('fs');
+
+// import { readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 
 //== var b = require('bonescript');
 //== var pru = require("pru");
@@ -99,7 +102,7 @@ function handler (req, res) {
 	  // console.log('favicon requested');
 	  return;
   }
-  fs.readFile ( html_file,
+  readFileSync ( html_file,
 	  function (err, data) {
 	    if (err) {
 	      res.writeHead(500);
