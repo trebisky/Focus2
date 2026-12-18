@@ -20,6 +20,24 @@ var limit = 3000;
 
 // -------------------
 
+import os from 'node:os';
+
+// Get server IP address on LAN
+function getIPAddress() {
+  const interfaces = os.networkInterfaces();
+
+  for (var devName in interfaces) {
+    var iface = interfaces[devName];
+    for (var i = 0; i < iface.length; i++) {
+      var alias = iface[i];
+      if (alias.family === 'IPv4' && alias.address !== '127.0.0.1' && !alias.internal)
+        return alias.address;
+    }
+  }
+  return '0.0.0.0';
+}
+ 
+
 // OLD var app = require('http').createServer(handler);
 // OLD var io = require('socket.io').listen(app);
 
@@ -34,20 +52,23 @@ import { readFileSync } from 'node:fs';
 //== var b = require('bonescript');
 //== var pru = require("pru");
 
-var html_file = 'gui.html';
+var html_file = './gui.html';
 var my_port = 1776;
 
+const httpServer = createServer( handler );
+const io = new Server ( httpServer );
+/*
+// This uses more or less a lambda function
 const httpServer = createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': 'text/plain' });
   res.end('HTTP server is running');
 });
+*/
 
 httpServer.listen(my_port, () => {
-  console.log('Server listening on http://localhost:' + my_port);
-  console.log('Server running on: http://' + getIPAddress() + ':' + my_port);
+  // console.log('Server listening on http://localhost:' + my_port);
+  console.log('Server listening on: http://' + getIPAddress() + ':' + my_port);
 });
-
-const io = new Server(my_port);
 
 /*
 var motor_bit = "P8_11";
@@ -84,34 +105,53 @@ var abort_flag = false;
 var stat = "idle";
 var progress = "---";
 
-app.listen(my_port);
+//-- OLD app.listen(my_port);
 
 // io.set('log level', io_debug);
 // io.set('browser client minification', true);  // send minified client
 // apply etag caching logic based on version number
 //io.set('browser client etag', true);
 
-console.log('Server running on: http://' + getIPAddress() + ':' + my_port);
+console.log('Server started on: http://' + getIPAddress() + ':' + my_port);
 
 var limit_status = get_limit ();
 
+/*
+// This works
 function handler (req, res) {
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'text/plain');
+    res.end('Hello, World!\n');
+}
+*/
+
+// This is what we really want to use someday
+function handler (req, res) {
+  console.log( 'HTTP request' );
   if (req.url == "/favicon.ico"){   // handle requests for favico.ico
-	  res.writeHead(200, {'Content-Type': 'image/x-icon'} );
-	  res.end();
+	  // res.writeHead(200, {'Content-Type': 'image/x-icon'} );
+		res.statusCode = 200;
+		res.setHeader('Content-Type', 'image/x-icon');
+	    res.end();
 	  // console.log('favicon requested');
 	  return;
   }
-  readFileSync ( html_file,
-	  function (err, data) {
-	    if (err) {
-	      res.writeHead(500);
-	      return res.end('Error loading index.html');
-	    }
-	    res.writeHead(200);
-	    res.end(data);
-	  }
-  );
+
+  try {
+	console.log ( "File: " + html_file );
+	const fileUrl = new URL(html_file, import.meta.url);
+	console.log ( "URL: " + fileUrl );
+    const content = readFileSync ( fileUrl, 'utf8' );
+	res.statusCode = 200;
+	// res.setHeader('Content-Type', 'text/plain');
+	res.end(content);
+  } catch ( err ) {
+    console.log( 'Cannot read file' );
+	res.statusCode = 500;
+	res.setHeader('Content-Type', 'text/plain');
+	res.end('Error loading content');
+	return;
+  }
 }
 
 // We get a zero when nothing is in the path
@@ -489,18 +529,4 @@ io.sockets.on('connection', function (socket) {
 
 });
 
-// Get server IP address on LAN
-function getIPAddress() {
-  var interfaces = require('os').networkInterfaces();
-  for (var devName in interfaces) {
-    var iface = interfaces[devName];
-    for (var i = 0; i < iface.length; i++) {
-      var alias = iface[i];
-      if (alias.family === 'IPv4' && alias.address !== '127.0.0.1' && !alias.internal)
-        return alias.address;
-    }
-  }
-  return '0.0.0.0';
-}
- 
 // THE END
