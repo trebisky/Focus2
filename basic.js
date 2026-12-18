@@ -3,6 +3,10 @@
 // a browser hosted GUI to control a motor
 // driven by the PRU on the Beaglebone Black.
 
+// 12-17-2026
+// Bring this up to date with changes to the
+// socket.io and ES API
+
 // Note:  with the screw and focus stage I am currently
 // using, a single motor step gives .0005 inches of
 // motion, which is 12.7 microns.
@@ -16,15 +20,29 @@ var limit = 3000;
 
 // -------------------
 
-var app = require('http').createServer(handler);
+// OLD var app = require('http').createServer(handler);
 // OLD var io = require('socket.io').listen(app);
-const { Server } = require("socket.io");
+
+import { createServer } from 'node:http';
+import { Server } from 'socket.io';
+
 var fs = require('fs');
+
 //== var b = require('bonescript');
 //== var pru = require("pru");
 
 var html_file = 'gui.html';
 var my_port = 1776;
+
+const httpServer = createServer((req, res) => {
+  res.writeHead(200, { 'Content-Type': 'text/plain' });
+  res.end('HTTP server is running');
+});
+
+httpServer.listen(myport, () => {
+  console.log('Server listening on http://localhost:' + my_port);
+  console.log('Server running on: http://' + getIPAddress() + ':' + my_port);
+});
 
 const io = new Server(my_port);
 
