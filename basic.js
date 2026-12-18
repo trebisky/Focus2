@@ -42,7 +42,7 @@ const httpServer = createServer((req, res) => {
   res.end('HTTP server is running');
 });
 
-httpServer.listen(myport, () => {
+httpServer.listen(my_port, () => {
   console.log('Server listening on http://localhost:' + my_port);
   console.log('Server running on: http://' + getIPAddress() + ':' + my_port);
 });
