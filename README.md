@@ -13,19 +13,16 @@ images that will then be used in "focus stacking".
 Typically I am doing photomacrography with fields of view
 from 3mm to 30mm on a full frame sensor.
 
--------
+====================
 
-The front end is a web based GUI implemented using node.js
-The machine that handles the user interface need only have a
-browser and no special software need be installed.
+The original code was done using node.js (javascript) along with
+socket.io.  It has become clear than in 2026 this way of doing
+things is a hopeless battle paddling against a strong current.
 
-I use the PRU to generate the pulses to move the stepper motor.
-That code is written in assembly and will find its way here
-eventually
+So after a bit of work, I am abandoning all of that.
+You can find (for the time being, until I delete it all)
+a start to that effort in the Javascript directory.
 
 ====================
 
-- gui.js - is the top level gui in the final application
-- pru_eblink - is a directory holding the PRU code and test fixtures
-- pasm - the PRU assembler
-- node-pru - the "pru" module for node.js with my hacks added
+1. Javascript - the old hopeless javascript mess
