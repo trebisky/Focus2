@@ -1,3 +1,4 @@
 *.o
 focus_server
-tester.c
+tester
+gpiodemo
