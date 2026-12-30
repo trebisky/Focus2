@@ -1,0 +1,7 @@
+*.o
+OLD
+OLD/*
+tester
+*.obj
+focus.pru
+focus.dump

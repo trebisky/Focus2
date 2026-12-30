@@ -22,26 +22,43 @@
 #define PORT 1776
 
 static void run_client ( int );
+static int net_server_init ( void );
+static void net_server_run ( int );
+
+void
+error ( char *msg )
+{
+    fprintf ( stderr, "%s\n", msg );
+	perror ( msg );
+    exit ( 1 );
+}
 
 int
-main ( void )
+main ( int argc, char **argv )
 {
-    int server_fd, client_fd;
-    struct sockaddr_in server_addr, client_addr;
-    socklen_t client_len = sizeof(client_addr);
+		int server_fd;
+
+		pru_setup ();
+
+		server_fd = net_server_init ();
+		net_server_run ( server_fd );
+}
+
+int
+net_server_init ( void )
+{
+    struct sockaddr_in server_addr;
+    int server_fd;
 
     // 1. Create a TCP socket (AF_INET = IPv4, SOCK_STREAM = TCP)
-    if ((server_fd = socket(AF_INET, SOCK_STREAM, 0)) < 0) {
-        perror("socket failed");
-        exit(EXIT_FAILURE);
-    }
+    if ((server_fd = socket(AF_INET, SOCK_STREAM, 0)) < 0)
+        error("socket failed");
 
     // 2. Allow immediate reuse of the port after server restarts
     int opt = 1;
     if (setsockopt(server_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0) {
-        perror("setsockopt failed");
         close(server_fd);
-        exit(EXIT_FAILURE);
+        error("setsockopt failed");
     }
 
     // 3. Configure the server address structure
@@ -52,21 +69,28 @@ main ( void )
 
     // 4. Bind the socket to the IP and port
     if (bind(server_fd, (struct sockaddr *)&server_addr, sizeof(server_addr)) < 0) {
-        perror("bind failed");
         close(server_fd);
-        exit(EXIT_FAILURE);
+        error("bind failed");
     }
 
     // 5. Mark the socket as passive to listen for incoming connections
     if (listen(server_fd, SOMAXCONN) < 0) {
-        perror("listen failed");
         close(server_fd);
-        exit(EXIT_FAILURE);
+        error("listen failed");
     }
 
     printf("TCP server listening on port %d...\n", PORT);
 
-    // 6. Accept and handle clients sequentially
+	return server_fd;
+}
+
+static void
+net_server_run ( int server_fd )
+{
+	int client_fd;
+    struct sockaddr_in client_addr;
+    socklen_t client_len = sizeof(client_addr);
+
 	for ( ;; ) {
         client_fd = accept(server_fd, (struct sockaddr *)&client_addr, &client_len);
         if (client_fd < 0) {
@@ -78,21 +102,17 @@ main ( void )
         inet_ntop(AF_INET, &client_addr.sin_addr, client_ip, sizeof(client_ip));
         printf("Client connected: %s:%d\n", client_ip, ntohs(client_addr.sin_port));
 
-
         // Read data from client and echo it back until client disconnects
 		run_client ( client_fd );
 
         printf("Client disconnected.\n");
         close(client_fd);
     }
-
-    close(server_fd);
-    return 0;
 }
 
 #define BUFFER_SIZE 1024
 
-void
+static void
 run_client ( int fd )
 {
 		char buffer[BUFFER_SIZE];

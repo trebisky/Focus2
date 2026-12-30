@@ -4,7 +4,7 @@
 
 all: focus_server
 
-OBJS = main.o focus.o
+OBJS = main.o focus.o pru.o
 
 focus_server: $(OBJS)
 	cc -o focus_server $(OBJS)

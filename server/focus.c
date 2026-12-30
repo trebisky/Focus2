@@ -33,16 +33,12 @@ cleanup ( char *line )
 				*p = '\0';
 }
 
-static void
-bogus ( int arg )
-{
-}
-
 void
 focus_cmd ( int fd, char *line, int nn )
 {
 		char *wp[MAX_WORDS];
 		int nw;
+		int count;
 
 		// Telnet sends us a string ending with \r\n
 		// the ancient stupid 2-character line ending
@@ -55,23 +51,30 @@ focus_cmd ( int fd, char *line, int nn )
 		}
 
 		if ( strcmp ( wp[0], "halt" ) == 0 ) {
-			bogus ( 99 );
+			printf ( "halt!\n" );
+			pru_post ( 0, 0 );
 		} else if ( strcmp ( wp[0], "runup" ) == 0 ) {
-			bogus ( 99 );
+			pru_post ( 2, 0 );
 		} else if ( strcmp ( wp[0], "rundown" ) == 0 ) {
-			bogus ( 99 );
+			pru_post ( 2, 0 );
 		} else if ( strcmp ( wp[0], "up" ) == 0 ) {
 			if ( nw != 2 ) {
 				send ( fd, err, sizeof(err), 0 );
 				return;
 			}
-			bogus ( atoi(wp[1]) );
+			// count = 1000;
+			count = atoi(wp[1]);
+			printf ( "Count: %d\n", count );
+			pru_post ( 1, count );
+
 		} else if ( strcmp ( wp[0], "down" ) == 0 ) {
 			if ( nw != 2 ) {
 				send ( fd, err, sizeof(err), 0 );
 				return;
 			}
-			bogus ( atoi(wp[1]) );
+			count = atoi(wp[1]);
+			printf ( "Count: %d\n", count );
+			pru_post ( 1, count );
 		} else {
 			send ( fd, err, sizeof(err), 0 );
 			return;
