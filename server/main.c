@@ -47,6 +47,7 @@ main ( int argc, char **argv )
 		int server_fd;
 
 		pru_setup ();
+		focus_init ();
 
 		server_fd = net_server_init ();
 		net_server_run ( server_fd );

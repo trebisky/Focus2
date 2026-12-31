@@ -4,17 +4,17 @@
 
 all: focus_server
 
-OBJS = main.o focus.o pru.o
+OBJS = main.o focus.o pru.o gpio.o
 
 focus_server: $(OBJS)
-	cc -o focus_server $(OBJS)
+	cc -o focus_server $(OBJS) -lgpiod
 
 main.o: main.c
 
 clean:
 	rm -f *.o focus_server
 
-start:
-	./focus_server
+run:
+	sudo ./focus_server
 
 # THE END

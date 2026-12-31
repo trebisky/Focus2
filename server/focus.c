@@ -11,8 +11,10 @@
 #include <string.h>
 #include <unistd.h>
 
-#include <arpa/inet.h>
+// #include <arpa/inet.h>
 #include <sys/socket.h>
+
+#include <pthread.h>
 
 #include "protos.h"
 
@@ -24,13 +26,53 @@ static char err[] = "err\n";
 #define MAX_WORDS   8
 
 static void
-cleanup ( char *line )
+line_cleanup ( char *line )
 {
 		char *p;
 
 		for ( p=line; *p; p++ )
 			if ( *p == '\r' || *p == '\n' )
 				*p = '\0';
+}
+
+static pthread_t b_thread;
+static int blink_run;
+
+static void *
+blink_thread ( void *gp )
+{
+    int state;
+    int i;
+
+    state = 0;
+	blink_run = 1;
+
+	while ( blink_run ) {
+        if ( state ) {
+            state = 0;
+            gpio_pin_active ( gp );
+        } else {
+            state = 1;
+            gpio_pin_inactive ( gp );
+        }
+        usleep(500000); /* 500 ms */
+    }
+}
+
+void
+blink_halt ( void )
+{
+		blink_run = 0;
+		pthread_join ( b_thread, NULL );
+}
+
+void
+focus_init ( void )
+{
+		void *gp;
+
+		gp = gpio_setup ( "P9_12" );
+		pthread_create ( &b_thread, NULL, blink_thread, gp );
 }
 
 void
@@ -42,7 +84,7 @@ focus_cmd ( int fd, char *line, int nn )
 
 		// Telnet sends us a string ending with \r\n
 		// the ancient stupid 2-character line ending
-		cleanup ( line );
+		line_cleanup ( line );
 		nw = split ( line, wp, MAX_WORDS );
 
 		if ( nw < 1 ) {
