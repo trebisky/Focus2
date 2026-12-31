@@ -45,9 +45,15 @@ blink_thread ( void *gp )
     int i;
 
     state = 0;
-	blink_run = 1;
+	blink_run = 0;
 
-	while ( blink_run ) {
+	for ( ;; ) {
+		delay_ms ( 500 );
+		if ( ! blink_run ) {
+            gpio_pin_inactive ( gp );
+			continue;
+		}
+
         if ( state ) {
             state = 0;
             gpio_pin_active ( gp );
@@ -55,7 +61,6 @@ blink_thread ( void *gp )
             state = 1;
             gpio_pin_inactive ( gp );
         }
-        usleep(500000); /* 500 ms */
     }
 }
 
@@ -101,7 +106,7 @@ focus_cmd ( int fd, char *line, int nn )
 			pru_post ( 2, 0 );
 		} else if ( strcmp ( wp[0], "up" ) == 0 ) {
 			if ( nw != 2 ) {
-				send ( fd, err, sizeof(err), 0 );
+				send ( fd, err, strlen(err), 0 );
 				return;
 			}
 			// count = 1000;
@@ -111,18 +116,26 @@ focus_cmd ( int fd, char *line, int nn )
 
 		} else if ( strcmp ( wp[0], "down" ) == 0 ) {
 			if ( nw != 2 ) {
-				send ( fd, err, sizeof(err), 0 );
+				send ( fd, err, strlen(err), 0 );
 				return;
 			}
 			count = atoi(wp[1]);
 			printf ( "Count: %d\n", count );
 			pru_post ( 1, count );
+		} else if ( strcmp ( wp[0], "blink_stop" ) == 0 ) {
+			blink_run = 0;
+		} else if ( strcmp ( wp[0], "blink_halt" ) == 0 ) {
+			blink_run = 0;
+		} else if ( strcmp ( wp[0], "blink_start" ) == 0 ) {
+			blink_run = 1;
 		} else {
-			send ( fd, err, sizeof(err), 0 );
+			printf ( "Bad command: %s\n", wp[0] );
+			send ( fd, err, strlen(err), 0 );
 			return;
 		}
 
-		send ( fd, ok, sizeof(ok), 0 );
+		/* Use strlen, not sizeof -- sizeof includes the zero byte */
+		send ( fd, ok, strlen(ok), 0 );
 }
 
 /* THE END */

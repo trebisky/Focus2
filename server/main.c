@@ -160,4 +160,10 @@ split ( char *buf, char **bufp, int max )
     return i;
 }
 
+void
+delay_ms ( int ms )
+{
+        usleep ( ms * 1000 );
+}
+
 /* THE END */
