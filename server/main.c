@@ -19,6 +19,14 @@
 
 #include "protos.h"
 
+/* Notes on bits --
+ *
+ *  P8_11 is motor pulse (handled by PRU)
+ *	P8_8 is the direction bit
+ *  P8_15 is camera focus
+ *  P8_16 is camera shutter
+ */
+
 #define PORT 1776
 
 static void run_client ( int );

@@ -2,7 +2,7 @@
 #
 # Tom Trebisky  12-29-2026
 
-all: focus_server gpiodemo
+all: focus_server
 
 OBJS = main.o focus.o pru.o
 
@@ -11,13 +11,8 @@ focus_server: $(OBJS)
 
 main.o: main.c
 
-gpiodemo: gpiodemo.c
-	cc -o gpiodemo gpiodemo.c -lgpiod
-
-info:
-	gpioinfo
-
-# =====================================
+clean:
+	rm -f *.o focus_server
 
 start:
 	./focus_server
