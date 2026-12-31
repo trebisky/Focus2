@@ -1,0 +1,131 @@
+#!/bin/python
+
+import sys
+import wx
+import socket
+
+#xsize = 2000
+#ysize = 800
+xsize = 800
+ysize = 600
+wsize = ( xsize, ysize )
+
+# Check every second for new data
+timer_delay = 1000    # milliseconds
+
+class Remote () :
+        def __init__ ( self ) :
+            self.host = "focus2"
+            self.port = 1776
+        def command ( self, msg ) :
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client:
+                # Optional: prevent the script from hanging forever if the server doesn't respond
+                client.settimeout(5.0)
+                try:
+                    client.connect((self.host, self.port))
+                    print ( f"Connected to {self.host}:{self.port}")
+                    #message = "halt"
+                    client.sendall (msg.encode("utf-8"))
+
+                    #response = client.recv(1024)
+                    #print ( f"Received: {response.decode('utf-8')}" )
+                    raw = client.recv(1024).decode('utf-8')
+                    resp = raw.rstrip("\r\n")
+                    print ( f"Received: {resp}" )
+
+                except socket.timeout:
+                    print("Connection timed out.")
+                except ConnectionRefusedError:
+                    print("Connection refused. Make sure the server is running.")
+
+class Main_Panel ( wx.Panel ) :
+        def __init__ ( self, parent, rem ) :
+            wx.Panel.__init__ ( self, parent )
+
+            rsz = wx.BoxSizer ( wx.VERTICAL )
+            self.SetSizer ( rsz )
+
+            bup = wx.Panel ( self, -1 )
+            self.b_up = wx.Button ( bup, wx.ID_ANY, "Update")
+            self.b_up.Bind ( wx.EVT_BUTTON, self.onUpdate )
+            self.b_ex = wx.Button ( bup, wx.ID_ANY, "Exit")
+            self.b_ex.Bind ( wx.EVT_BUTTON, self.onExit )
+            self.b_start = wx.Button ( bup, wx.ID_ANY, "Start")
+            self.b_start.Bind ( wx.EVT_BUTTON, self.onStart )
+            self.b_stop = wx.Button ( bup, wx.ID_ANY, "Stop")
+            self.b_stop.Bind ( wx.EVT_BUTTON, self.onStop )
+
+            bus = wx.BoxSizer ( wx.HORIZONTAL )
+            bus.Add ( self.b_up, 1, wx.EXPAND )
+            bus.Add ( self.b_ex, 1, wx.EXPAND )
+            bus.Add ( self.b_start, 1, wx.EXPAND )
+            bus.Add ( self.b_stop, 1, wx.EXPAND )
+            bup.SetSizer ( bus )
+
+            rsz.Add ( bup, 1, wx.EXPAND )
+
+        def onStart ( self, event ) :
+            rem.command ( "blink_start" )
+
+        def onStop ( self, event ) :
+            rem.command ( "blink_stop" )
+
+        def onExit ( self, event ) :
+            sys.exit ()
+
+        def onUpdate ( self, event ) : 
+            print ( "Useless update button was pushed" )
+            #self.update ( True )
+            #self.left.update () 
+
+
+class Focus_Frame (wx.Frame):
+
+        def __init__ ( self, parent, title, rem ):
+            wx.Frame.__init__(self, None, wx.ID_ANY, title, size=wsize )
+            #top = wx.Frame.__init__(self, None, wx.ID_ANY, title, pos=(a,b), size=wsize )
+
+            #splitter = wx.SplitterWindow(self, style = wx.SP_LIVE_UPDATE)
+
+            #self.lpanel = Left_Panel ( splitter, data )
+            #self.rpanel = Right_Panel ( splitter, data, self.lpanel )
+
+            self.mpanel = Main_Panel ( self, rem )
+
+            # only left side grows
+            #splitter.SetSashGravity ( 1.0 )
+
+            #splitter.SetMinimumPaneSize ( right_size )
+            #splitter.SplitVertically ( self.lpanel, self.rpanel )
+            #splitter.SetSashPosition ( split_pos, True )
+
+            self.tick_count = 0
+            self.timer = wx.Timer ( self )
+            self.Bind ( wx.EVT_TIMER, self.timer_update, self.timer )
+            self.timer.Start ( timer_delay )
+
+
+        # Called at 1 Hz
+        def timer_update ( self, event ) :
+            self.tick_count += 1
+            #print ( "Tick" )
+            #if self.data.new_data () :
+                #print ( "Data arrived" )
+                #self.lpanel.update ()
+                #self.rpanel.update ( True )
+            #else:
+                #self.rpanel.update ( False )
+
+class Focus_GUI ( wx.App ):
+        def __init__ ( self, rem ) :
+            wx.App.__init__(self)
+            #data = Temp_Data ()
+            frame = Focus_Frame ( None, "Focus GUI", rem )
+            self.SetTopWindow ( frame )
+            frame.Show ( True )
+
+rem = Remote ()
+app = Focus_GUI ( rem )
+app.MainLoop()
+
+# THE END
