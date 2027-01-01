@@ -46,8 +46,10 @@ class Main_Panel ( wx.Panel ) :
             self.SetSizer ( rsz )
 
             bup = wx.Panel ( self, -1 )
-            self.b_up = wx.Button ( bup, wx.ID_ANY, "Update")
-            self.b_up.Bind ( wx.EVT_BUTTON, self.onUpdate )
+            self.b_sh = wx.Button ( bup, wx.ID_ANY, "Shutter")
+            self.b_sh.Bind ( wx.EVT_BUTTON, self.onShutter )
+            self.b_fo = wx.Button ( bup, wx.ID_ANY, "Focus")
+            self.b_fo.Bind ( wx.EVT_BUTTON, self.onFocus )
             self.b_ex = wx.Button ( bup, wx.ID_ANY, "Exit")
             self.b_ex.Bind ( wx.EVT_BUTTON, self.onExit )
             self.b_start = wx.Button ( bup, wx.ID_ANY, "Start")
@@ -56,7 +58,8 @@ class Main_Panel ( wx.Panel ) :
             self.b_stop.Bind ( wx.EVT_BUTTON, self.onStop )
 
             bus = wx.BoxSizer ( wx.HORIZONTAL )
-            bus.Add ( self.b_up, 1, wx.EXPAND )
+            bus.Add ( self.b_sh, 1, wx.EXPAND )
+            bus.Add ( self.b_fo, 1, wx.EXPAND )
             bus.Add ( self.b_ex, 1, wx.EXPAND )
             bus.Add ( self.b_start, 1, wx.EXPAND )
             bus.Add ( self.b_stop, 1, wx.EXPAND )
@@ -73,10 +76,11 @@ class Main_Panel ( wx.Panel ) :
         def onExit ( self, event ) :
             sys.exit ()
 
-        def onUpdate ( self, event ) : 
-            print ( "Useless update button was pushed" )
-            #self.update ( True )
-            #self.left.update () 
+        def onShutter ( self, event ) : 
+            rem.command ( "shutter" )
+
+        def onFocus ( self, event ) : 
+            rem.command ( "focus" )
 
 
 class Focus_Frame (wx.Frame):
