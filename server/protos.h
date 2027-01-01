@@ -9,6 +9,10 @@ int split ( char *, char **, int );
 void focus_init ( void );
 void delay_ms ( int );
 
+void shutter_init ( void );
+void trip_shutter ( void );
+void trip_focus ( void );
+
 void blink_init ( void );
 void blink_start ( void );
 void blink_stop ( void );

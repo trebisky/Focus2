@@ -35,10 +35,20 @@ line_cleanup ( char *line )
 				*p = '\0';
 }
 
+static void *pulse_bit;		/* Handled by PRU */
+static void *dir_bit;
+
 void
 focus_init ( void )
 {
 		blink_init ();
+		shutter_init ();
+
+        // pulse_bit = gpio_setup ( "P8_11" );
+        dir_bit = gpio_setup ( "P8_8" );
+
+        // focus_bit = gpio_setup ( "P8_15" );
+        // shutter_bit = gpio_setup ( "P8_16" );
 }
 
 void
@@ -62,8 +72,11 @@ focus_cmd ( int fd, char *line, int nn )
 			printf ( "halt!\n" );
 			pru_post ( 0, 0 );
 		} else if ( strcmp ( wp[0], "runup" ) == 0 ) {
+			/* + is up ?? */
+			gpio_pin_active ( dir_bit );
 			pru_post ( 2, 0 );
 		} else if ( strcmp ( wp[0], "rundown" ) == 0 ) {
+			gpio_pin_inactive ( dir_bit );
 			pru_post ( 2, 0 );
 		} else if ( strcmp ( wp[0], "up" ) == 0 ) {
 			if ( nw != 2 ) {
@@ -73,6 +86,8 @@ focus_cmd ( int fd, char *line, int nn )
 			// count = 1000;
 			count = atoi(wp[1]);
 			printf ( "Count: %d\n", count );
+			/* + is up ?? */
+			gpio_pin_active ( dir_bit );
 			pru_post ( 1, count );
 
 		} else if ( strcmp ( wp[0], "down" ) == 0 ) {
@@ -82,7 +97,13 @@ focus_cmd ( int fd, char *line, int nn )
 			}
 			count = atoi(wp[1]);
 			printf ( "Count: %d\n", count );
+			gpio_pin_inactive ( dir_bit );
 			pru_post ( 1, count );
+		} else if ( strcmp ( wp[0], "shutter" ) == 0 ) {
+			trip_shutter ();
+		} else if ( strcmp ( wp[0], "focus" ) == 0 ) {
+			trip_focus ();
+
 		} else if ( strcmp ( wp[0], "blink_stop" ) == 0 ) {
 			blink_stop ();
 		} else if ( strcmp ( wp[0], "blink_halt" ) == 0 ) {
