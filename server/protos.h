@@ -1,5 +1,7 @@
 /* Prototypes */
 
+// typedef unsigned int u32;
+
 void error ( char * );
 void focus_cmd ( int, char *, int );
 int split ( char *, char **, int );
@@ -7,15 +9,17 @@ int split ( char *, char **, int );
 void focus_init ( void );
 void delay_ms ( int );
 
-// typedef unsigned int u32;
+void blink_init ( void );
+void blink_start ( void );
+void blink_stop ( void );
 
 void pru_setup ( void );
 void pru_cleanup ( void );
 void pru_post ( int, int );
 
-void *gpio_setup ( char * );
-void gpio_pin_active ( void *gp );
-void gpio_pin_inactive ( void *gp );
+struct gpio_pin *gpio_setup ( char * );
+void gpio_pin_active ( struct gpio_pin *gp );
+void gpio_pin_inactive ( struct gpio_pin *gp );
 
 /* THE END */
 

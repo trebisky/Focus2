@@ -35,49 +35,10 @@ line_cleanup ( char *line )
 				*p = '\0';
 }
 
-static pthread_t b_thread;
-static int blink_run;
-
-static void *
-blink_thread ( void *gp )
-{
-    int state;
-    int i;
-
-    state = 0;
-	blink_run = 0;
-
-	for ( ;; ) {
-		delay_ms ( 500 );
-		if ( ! blink_run ) {
-            gpio_pin_inactive ( gp );
-			continue;
-		}
-
-        if ( state ) {
-            state = 0;
-            gpio_pin_active ( gp );
-        } else {
-            state = 1;
-            gpio_pin_inactive ( gp );
-        }
-    }
-}
-
-void
-blink_halt ( void )
-{
-		blink_run = 0;
-		pthread_join ( b_thread, NULL );
-}
-
 void
 focus_init ( void )
 {
-		void *gp;
-
-		gp = gpio_setup ( "P9_12" );
-		pthread_create ( &b_thread, NULL, blink_thread, gp );
+		blink_init ();
 }
 
 void
@@ -123,11 +84,11 @@ focus_cmd ( int fd, char *line, int nn )
 			printf ( "Count: %d\n", count );
 			pru_post ( 1, count );
 		} else if ( strcmp ( wp[0], "blink_stop" ) == 0 ) {
-			blink_run = 0;
+			blink_stop ();
 		} else if ( strcmp ( wp[0], "blink_halt" ) == 0 ) {
-			blink_run = 0;
+			blink_stop ();
 		} else if ( strcmp ( wp[0], "blink_start" ) == 0 ) {
-			blink_run = 1;
+			blink_start ();
 		} else {
 			printf ( "Bad command: %s\n", wp[0] );
 			send ( fd, err, strlen(err), 0 );
